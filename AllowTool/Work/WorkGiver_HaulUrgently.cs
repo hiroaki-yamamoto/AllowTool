@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using AllowTool.Core;
+using AllowTool.Logic;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -12,6 +14,8 @@ namespace AllowTool.Work
   /// </summary>
   public sealed class WorkGiver_HaulUrgently : WorkGiver_Scanner
   {
+    private static readonly Action<Job> ReturnToPoolAction = JobMaker.ReturnToPool;
+
     /// <inheritdoc />
     public override Danger MaxPathDanger(Pawn pawn) => Danger.Deadly;
 
@@ -44,28 +48,38 @@ namespace AllowTool.Work
     /// <inheritdoc />
     public override bool HasJobOnThing(Pawn pawn, Thing t, bool forced = false)
     {
-      if (t == null || !t.Spawned)
-      {
-        return false;
-      }
-      if (pawn.Map.designationManager.DesignationOn(
-        t, AllowToolDefOf.HaulUrgentlyDesignation) == null)
-      {
-        return false;
-      }
-      return HaulAIUtility.PawnCanAutomaticallyHaulFast(pawn, t, forced);
+      return UrgentHaulJobSelector.HasJob(
+        (pawn, t, forced),
+        static s => CanUrgentlyHaulTarget(s.pawn, s.t, s.forced),
+        static s => PickUpAndHaulBridge.TryCreateUrgentHaulJob(s.pawn, s.t, s.forced),
+        static s => HaulAIUtility.HaulToStorageJob(s.pawn, s.t, s.forced),
+        ReturnToPoolAction);
     }
 
     /// <inheritdoc />
     public override Job? JobOnThing(Pawn pawn, Thing t, bool forced = false)
     {
-      if (!HaulAIUtility.PawnCanAutomaticallyHaulFast(pawn, t, forced))
+      return UrgentHaulJobSelector.CreateJob(
+        (pawn, t, forced),
+        static s => CanUrgentlyHaulTarget(s.pawn, s.t, s.forced),
+        static s => PickUpAndHaulBridge.TryCreateUrgentHaulJob(s.pawn, s.t, s.forced),
+        static s => HaulAIUtility.HaulToStorageJob(s.pawn, s.t, s.forced));
+    }
+
+    private static bool CanUrgentlyHaulTarget(Pawn pawn, Thing t, bool forced)
+    {
+      if (pawn == null || t == null || !t.Spawned || pawn.Map == null)
       {
-        return null;
+        return false;
       }
 
-      return PickUpAndHaulBridge.TryCreateUrgentHaulJob(pawn, t, forced)
-        ?? HaulAIUtility.HaulToStorageJob(pawn, t, forced);
+      DesignationDef? def = AllowToolDefOf.HaulUrgentlyDesignation;
+      if (def == null || pawn.Map.designationManager.DesignationOn(t, def) == null)
+      {
+        return false;
+      }
+
+      return HaulAIUtility.PawnCanAutomaticallyHaulFast(pawn, t, forced);
     }
   }
 }
