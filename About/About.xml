@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Allow Tool (Re-implemented)</name>
+  <authors>
+    <li>Hiroaki Yamamoto</li>
+    <li>Gemini</li>
+  </authors>
+  <packageId>hyamatan.AllowTool</packageId>
+  <modIconPath IgnoreIfNoMatchingField="True">AllowTool/UI/Badges/ModIcon</modIconPath>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+  </modDependencies>
+  <incompatibleWith>
+    <li>UnlimitedHugs.AllowTool</li>
+  </incompatibleWith>
+  <loadAfter>
+    <li>Ludeon.RimWorld</li>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <description>Clean-room re-implementation of Allow Tool for RimWorld 1.7+, built natively with Harmony and without HugsLib. Includes Allow/Forbid/Allow Everything, Select Similar, Haul Urgently (Haul+), Finish Off, Harvest Fully Grown, Strip Mine, Drafted Hunt, and right-click context actions for Architect Orders tools.</description>
+</ModMetaData>

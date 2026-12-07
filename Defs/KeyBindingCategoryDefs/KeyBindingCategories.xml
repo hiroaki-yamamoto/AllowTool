@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <KeyBindingCategoryDef>
+    <defName>AllowTool</defName>
+    <label>Allow Tool</label>
+    <description>Hotkeys for Allow Tool designators and context actions.</description>
+    <isGameUniversal>true</isGameUniversal>
+    <checkForConflicts>
+      <li>Game</li>
+      <li>Architect</li>
+      <li>SelectionMisc</li>
+    </checkForConflicts>
+  </KeyBindingCategoryDef>
+</Defs>

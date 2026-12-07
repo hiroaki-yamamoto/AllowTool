@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <WorkGiverDef>
+    <defName>HaulUrgently</defName>
+    <label>haul items urgently</label>
+    <giverClass>AllowTool.Work.WorkGiver_HaulUrgently</giverClass>
+    <workType>HaulingUrgent</workType>
+    <priorityInType>100</priorityInType>
+    <verb>haul urgently</verb>
+    <gerund>hauling urgently</gerund>
+    <scanThings>true</scanThings>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>FinishOff</defName>
+    <label>finish off downed creatures</label>
+    <giverClass>AllowTool.Work.WorkGiver_FinishOff</giverClass>
+    <workType>FinishingOff</workType>
+    <priorityInType>100</priorityInType>
+    <verb>finish off</verb>
+    <gerund>finishing off</gerund>
+    <scanThings>true</scanThings>
+    <directOrderable>false</directOrderable>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+</Defs>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <!-- Settings -->
+  <AllowTool_SettingsCategory>Allow Tool</AllowTool_SettingsCategory>
+  <AllowTool_Settings_SectionGeneral>General &amp; Interface</AllowTool_Settings_SectionGeneral>
+  <AllowTool_Setting_UseGlobalHotkeys>Enable global tool hotkeys</AllowTool_Setting_UseGlobalHotkeys>
+  <AllowTool_Setting_UseGlobalHotkeys_Desc>Allow AllowTool hotkeys to work even when the Architect Orders tab is closed.</AllowTool_Setting_UseGlobalHotkeys_Desc>
+  <AllowTool_Setting_ShowContextMenuBadge>Show context menu mouse badge</AllowTool_Setting_ShowContextMenuBadge>
+  <AllowTool_Setting_ShowContextMenuBadge_Desc>Displays a small mouse indicator on Architect designators that have right-click context actions.</AllowTool_Setting_ShowContextMenuBadge_Desc>
+  <AllowTool_Setting_ShowContextMenuWatermark>Show context menu watermark</AllowTool_Setting_ShowContextMenuWatermark>
+  <AllowTool_Setting_ShowContextMenuWatermark_Desc>Renders a subtle emblem inside right-click context menus provided by Allow Tool.</AllowTool_Setting_ShowContextMenuWatermark_Desc>
+  <AllowTool_Setting_ExtendedContextHotkey>Extended context hotkey (=)</AllowTool_Setting_ExtendedContextHotkey>
+  <AllowTool_Setting_ExtendedContextHotkey_Desc>When no designator is active and objects are selected, pressing the context hotkey runs a matching Orders action.</AllowTool_Setting_ExtendedContextHotkey_Desc>
+  <AllowTool_Setting_ShiftClickToolPickup>Shift-click reverse gizmo picks up tool</AllowTool_Setting_ShiftClickToolPickup>
+  <AllowTool_Setting_ShiftClickToolPickup_Desc>Hold Shift and click a reverse designator gizmo on selected things to equip that tool onto your cursor.</AllowTool_Setting_ShiftClickToolPickup_Desc>
+  <AllowTool_Setting_ReplaceForbidAllowIcons>Use Allow Tool Allow/Forbid icons</AllowTool_Setting_ReplaceForbidAllowIcons>
+  <AllowTool_Setting_ReplaceForbidAllowIcons_Desc>Uses custom high-contrast Allow and Forbid icons instead of vanilla icons.</AllowTool_Setting_ReplaceForbidAllowIcons_Desc>
+  <AllowTool_Setting_SelectionLimit>Select Similar limit (10-500)</AllowTool_Setting_SelectionLimit>
+  <AllowTool_Setting_MaxConnectedMineCells>Mine connected ore cell cap (50-2000)</AllowTool_Setting_MaxConnectedMineCells>
+
+  <AllowTool_Settings_SectionWork>Haul+ &amp; Finish Off</AllowTool_Settings_SectionWork>
+  <AllowTool_Setting_ShowHaulPlus>Show Haul+ column in Work tab</AllowTool_Setting_ShowHaulPlus>
+  <AllowTool_Setting_ShowHaulPlus_Desc>Displays the high-priority Haul+ work column in the Work tab.</AllowTool_Setting_ShowHaulPlus_Desc>
+  <AllowTool_Setting_StorageSpaceAlert>Show No Storage Space alert</AllowTool_Setting_StorageSpaceAlert>
+  <AllowTool_Setting_StorageSpaceAlert_Desc>Alerts you when items marked for urgent hauling have no valid reachable storage space.</AllowTool_Setting_StorageSpaceAlert_Desc>
+  <AllowTool_Setting_ShowFinishOff>Show Finish column in Work tab</AllowTool_Setting_ShowFinishOff>
+  <AllowTool_Setting_ShowFinishOff_Desc>Displays the Finish work column in the Work tab so colonists can finish off downed targets automatically.</AllowTool_Setting_ShowFinishOff_Desc>
+  <AllowTool_Setting_FinishOffMinMelee>Finish Off minimum Melee skill (0-20)</AllowTool_Setting_FinishOffMinMelee>
+  <AllowTool_Setting_FinishOffUnforbids>Finish Off unforbids corpses and drops</AllowTool_Setting_FinishOffUnforbids>
+  <AllowTool_Setting_FinishOffUnforbids_Desc>Automatically unforbids the resulting corpse and dropped items after finishing off a target.</AllowTool_Setting_FinishOffUnforbids_Desc>
+
+  <AllowTool_Settings_SectionDraftedHunt>Drafted Hunt</AllowTool_Settings_SectionDraftedHunt>
+  <AllowTool_Setting_EnableDraftedHunt>Enable Drafted Hunt gizmo</AllowTool_Setting_EnableDraftedHunt>
+  <AllowTool_Setting_DraftedHuntFinishDowned>Drafted Hunt finishes downed prey</AllowTool_Setting_DraftedHuntFinishDowned>
+  <AllowTool_Setting_DraftedHuntDesignatedOnly>Drafted Hunt targets Hunt-designated animals only</AllowTool_Setting_DraftedHuntDesignatedOnly>
+  <AllowTool_Setting_DraftedHuntUnforbidPrey>Drafted Hunt unforbids killed prey</AllowTool_Setting_DraftedHuntUnforbidPrey>
+
+  <AllowTool_Settings_SectionStripMine>Strip Mine</AllowTool_Settings_SectionStripMine>
+  <AllowTool_Setting_StripMineHoriz>Horizontal shaft spacing (2-10)</AllowTool_Setting_StripMineHoriz>
+  <AllowTool_Setting_StripMineVert>Vertical shaft spacing (2-10)</AllowTool_Setting_StripMineVert>
+  <AllowTool_Setting_StripMineShowWindow>Open configuration window on tool pickup</AllowTool_Setting_StripMineShowWindow>
+  <AllowTool_Setting_StripMineVariableOffset>Anchor grid to drag start cell</AllowTool_Setting_StripMineVariableOffset>
+
+  <AllowTool_Settings_SectionTools>Architect Orders Tools</AllowTool_Settings_SectionTools>
+  <AllowTool_Settings_SectionProviders>Right-Click Context Providers</AllowTool_Settings_SectionProviders>
+  <AllowTool_Settings_SectionReverse>Reverse Designator Gizmos</AllowTool_Settings_SectionReverse>
+  <AllowTool_Settings_ResetDefaults>Reset all settings to defaults</AllowTool_Settings_ResetDefaults>
+
+  <!-- Tool / Provider / Reverse Names in Settings -->
+  <AllowTool_Tool_Allow>Allow</AllowTool_Tool_Allow>
+  <AllowTool_Tool_Forbid>Forbid</AllowTool_Tool_Forbid>
+  <AllowTool_Tool_AllowAll>Allow Everything</AllowTool_Tool_AllowAll>
+  <AllowTool_Tool_SelectSimilar>Select Similar</AllowTool_Tool_SelectSimilar>
+  <AllowTool_Tool_HaulUrgently>Haul Urgently</AllowTool_Tool_HaulUrgently>
+  <AllowTool_Tool_FinishOff>Finish Off</AllowTool_Tool_FinishOff>
+  <AllowTool_Tool_HarvestFullyGrown>Harvest Fully Grown</AllowTool_Tool_HarvestFullyGrown>
+  <AllowTool_Tool_StripMine>Strip Mine</AllowTool_Tool_StripMine>
+
+  <AllowTool_Provider_Allow>Allow context menu</AllowTool_Provider_Allow>
+  <AllowTool_Provider_Forbid>Forbid context menu</AllowTool_Provider_Forbid>
+  <AllowTool_Provider_SelectSimilar>Select Similar context menu</AllowTool_Provider_SelectSimilar>
+  <AllowTool_Provider_HaulUrgently>Haul Urgently context menu</AllowTool_Provider_HaulUrgently>
+  <AllowTool_Provider_FinishOff>Finish Off context menu</AllowTool_Provider_FinishOff>
+  <AllowTool_Provider_HarvestFullyGrown>Harvest Fully Grown context menu</AllowTool_Provider_HarvestFullyGrown>
+  <AllowTool_Provider_Mine>Mine context menu</AllowTool_Provider_Mine>
+  <AllowTool_Provider_Haul>Haul context menu</AllowTool_Provider_Haul>
+  <AllowTool_Provider_Strip>Strip context menu</AllowTool_Provider_Strip>
+  <AllowTool_Provider_PlantsHarvest>Harvest context menu</AllowTool_Provider_PlantsHarvest>
+  <AllowTool_Provider_PlantsHarvestWood>Chop Wood context menu</AllowTool_Provider_PlantsHarvestWood>
+  <AllowTool_Provider_PlantsCut>Cut Plants context menu</AllowTool_Provider_PlantsCut>
+  <AllowTool_Provider_Hunt>Hunt context menu</AllowTool_Provider_Hunt>
+  <AllowTool_Provider_Cancel>Cancel context menu</AllowTool_Provider_Cancel>
+
+  <AllowTool_Reverse_SelectSimilar>Select Similar gizmo</AllowTool_Reverse_SelectSimilar>
+  <AllowTool_Reverse_HaulUrgently>Haul Urgently gizmo</AllowTool_Reverse_HaulUrgently>
+  <AllowTool_Reverse_FinishOff>Finish Off gizmo</AllowTool_Reverse_FinishOff>
+  <AllowTool_Reverse_HarvestFullyGrown>Harvest Fully Grown gizmo</AllowTool_Reverse_HarvestFullyGrown>
+
+  <!-- Designators -->
+  <AllowTool_Allow_Label>Allow</AllowTool_Allow_Label>
+  <AllowTool_Allow_Desc>Allow forbidden items or buildings in the selected area.\nRight-click to allow all visible things.</AllowTool_Allow_Desc>
+  <AllowTool_Allow_AreaSuccess>Allowed {0} thing(s).</AllowTool_Allow_AreaSuccess>
+  <AllowTool_Allow_AreaFailure>No forbidden things found in area.</AllowTool_Allow_AreaFailure>
+
+  <AllowTool_Forbid_Label>Forbid</AllowTool_Forbid_Label>
+  <AllowTool_Forbid_Desc>Forbid items or buildings in the selected area.\nRight-click to forbid all visible things.</AllowTool_Forbid_Desc>
+  <AllowTool_Forbid_AreaSuccess>Forbidden {0} thing(s).</AllowTool_Forbid_AreaSuccess>
+  <AllowTool_Forbid_AreaFailure>No allowed things found in area.</AllowTool_Forbid_AreaFailure>
+
+  <AllowTool_AllowAll_Label>Allow everything</AllowTool_AllowAll_Label>
+  <AllowTool_AllowAll_Desc>Immediately unforbid all items across the map.\nHold Ctrl/Cmd to include buildings. Hold Shift to include rotting corpses and skeletons.</AllowTool_AllowAll_Desc>
+  <AllowTool_AllowAll_Success>Allowed {0} thing(s) on map.</AllowTool_AllowAll_Success>
+  <AllowTool_AllowAll_None>No matching forbidden things found on map.</AllowTool_AllowAll_None>
+
+  <AllowTool_SelectSimilar_Label>Select similar</AllowTool_SelectSimilar_Label>
+  <AllowTool_SelectSimilar_Desc>Select items matching currently selected objects.\nHold Shift to add to selection. Hold Alt to bypass the selection limit.</AllowTool_SelectSimilar_Desc>
+  <AllowTool_SelectSimilar_CursorNeedConstraint>Click a thing to set template</AllowTool_SelectSimilar_CursorNeedConstraint>
+  <AllowTool_SelectSimilar_Truncated>Selected {0} closest matching things (of {1} total).</AllowTool_SelectSimilar_Truncated>
+  <AllowTool_Reverse_SelectSimilar_Label>Select similar</AllowTool_Reverse_SelectSimilar_Label>
+  <AllowTool_Reverse_SelectSimilar_Desc>Equip Select Similar constrained to the selected item(s). Hold Shift and click to pick up tool.</AllowTool_Reverse_SelectSimilar_Desc>
+
+  <AllowTool_HaulUrgently_Label>Haul urgently</AllowTool_HaulUrgently_Label>
+  <AllowTool_HaulUrgently_Desc>Mark items for high-priority hauling (Haul+).\nHold Shift while designating to interrupt colonists immediately.</AllowTool_HaulUrgently_Desc>
+  <AllowTool_Reverse_HaulUrgently_Label>Haul urgently</AllowTool_Reverse_HaulUrgently_Label>
+  <AllowTool_Reverse_HaulUrgently_Desc>Mark selected items for urgent hauling.</AllowTool_Reverse_HaulUrgently_Desc>
+
+  <AllowTool_FinishOff_Label>Finish off</AllowTool_FinishOff_Label>
+  <AllowTool_FinishOff_Desc>Designate downed creatures to be finished off.\nHold Shift to include colonists, prisoners, and allies.</AllowTool_FinishOff_Desc>
+  <AllowTool_Reverse_FinishOff_Label>Finish off</AllowTool_Reverse_FinishOff_Label>
+  <AllowTool_Reverse_FinishOff_Desc>Designate this downed creature to be finished off.</AllowTool_Reverse_FinishOff_Desc>
+
+  <AllowTool_HarvestFullyGrown_Label>Harvest fully grown</AllowTool_HarvestFullyGrown_Label>
+  <AllowTool_HarvestFullyGrown_Desc>Harvest only 100% mature plants, protecting sacred trees.\nHold Shift for crops only. Hold Ctrl/Cmd for trees only.</AllowTool_HarvestFullyGrown_Desc>
+  <AllowTool_Reverse_HarvestFullyGrown_Label>Harvest fully grown</AllowTool_Reverse_HarvestFullyGrown_Label>
+  <AllowTool_Reverse_HarvestFullyGrown_Desc>Designate mature selected plants for harvest.</AllowTool_Reverse_HarvestFullyGrown_Desc>
+
+  <AllowTool_StripMine_Label>Strip mine</AllowTool_StripMine_Label>
+  <AllowTool_StripMine_Desc>Designate a configurable cross-shaft mining grid.\nHold Shift on pickup to open configuration.</AllowTool_StripMine_Desc>
+  <AllowTool_StripMine_ConfigButton>Configure grid...</AllowTool_StripMine_ConfigButton>
+  <AllowTool_StripMine_WindowTitle>Strip Mine Settings</AllowTool_StripMine_WindowTitle>
+  <AllowTool_StripMine_HorizontalSpacing>Horizontal spacing: {0}</AllowTool_StripMine_HorizontalSpacing>
+  <AllowTool_StripMine_VerticalSpacing>Vertical spacing: {0}</AllowTool_StripMine_VerticalSpacing>
+  <AllowTool_StripMine_ShowWindow>Show this window on tool pickup</AllowTool_StripMine_ShowWindow>
+  <AllowTool_StripMine_VariableOffset>Variable grid offset (anchor to drag start)</AllowTool_StripMine_VariableOffset>
+
+  <!-- Drafted Hunt -->
+  <AllowTool_DraftedHunt_Label>Drafted hunt</AllowTool_DraftedHunt_Label>
+  <AllowTool_DraftedHunt_Desc>When enabled, this drafted colonist automatically targets nearby wild animals within weapon range and line of sight.\nRight-click for options.</AllowTool_DraftedHunt_Desc>
+  <AllowTool_DraftedHunt_FinishDowned>Finish downed prey</AllowTool_DraftedHunt_FinishDowned>
+  <AllowTool_DraftedHunt_DesignatedOnly>Hunt-designated animals only</AllowTool_DraftedHunt_DesignatedOnly>
+  <AllowTool_DraftedHunt_UnforbidPrey>Auto-unforbid killed prey</AllowTool_DraftedHunt_UnforbidPrey>
+
+  <!-- Alert -->
+  <AllowTool_Alert_NoStorage_Label>No storage for urgent haul</AllowTool_Alert_NoStorage_Label>
+  <AllowTool_Alert_NoStorage_Desc>These items are marked for urgent hauling, but no valid reachable storage space is available:</AllowTool_Alert_NoStorage_Desc>
+
+  <!-- Colonist FloatMenu -->
+  <AllowTool_FloatMenu_FinishOff>Finish off {0}</AllowTool_FloatMenu_FinishOff>
+  <AllowTool_FloatMenu_FinishOff_LowSkill>Cannot finish off {0}: melee skill {1} required</AllowTool_FloatMenu_FinishOff_LowSkill>
+  <AllowTool_FloatMenu_FinishOff_Friendly>Cannot finish off {0}: friendly, hold Shift</AllowTool_FloatMenu_FinishOff_Friendly>
+  <AllowTool_FloatMenu_FinishOff_CannotReach>Cannot finish off {0}: unreachable</AllowTool_FloatMenu_FinishOff_CannotReach>
+
+  <!-- Context Menu Options & Results -->
+  <AllowTool_Context_AllowVisible>Allow all visible things</AllowTool_Context_AllowVisible>
+  <AllowTool_Context_AllowVisible_Result>Allowed {0} visible thing(s).</AllowTool_Context_AllowVisible_Result>
+  <AllowTool_Context_ForbidVisible>Forbid all visible things</AllowTool_Context_ForbidVisible>
+  <AllowTool_Context_ForbidVisible_Result>Forbidden {0} visible thing(s).</AllowTool_Context_ForbidVisible_Result>
+  <AllowTool_Context_SelectSimilarMap>Select similar things on map</AllowTool_Context_SelectSimilarMap>
+  <AllowTool_Context_SelectSimilarVisible>Select similar things in visible area</AllowTool_Context_SelectSimilarVisible>
+  <AllowTool_Context_SelectSimilarHome>Select similar things in home area</AllowTool_Context_SelectSimilarHome>
+  <AllowTool_Context_HaulUrgentlyVisible>Haul visible items urgently</AllowTool_Context_HaulUrgentlyVisible>
+  <AllowTool_Context_HaulUrgentlyMap>Haul all map items urgently</AllowTool_Context_HaulUrgentlyMap>
+  <AllowTool_Context_HaulUrgently_Result>Marked {0} item(s) for urgent hauling.</AllowTool_Context_HaulUrgently_Result>
+  <AllowTool_Context_FinishOffAll>Finish off all downed creatures</AllowTool_Context_FinishOffAll>
+  <AllowTool_Context_FinishOff_Result>Marked {0} downed creature(s) to finish off.</AllowTool_Context_FinishOff_Result>
+  <AllowTool_Context_HarvestFullyGrownMap>Harvest fully grown plants on map</AllowTool_Context_HarvestFullyGrownMap>
+  <AllowTool_Context_HarvestFullyGrownHome>Harvest fully grown plants in home area</AllowTool_Context_HarvestFullyGrownHome>
+  <AllowTool_Context_Harvest_Result>Marked {0} plant(s) for harvest.</AllowTool_Context_Harvest_Result>
+  <AllowTool_Context_MineConnected>Mine connected ores</AllowTool_Context_MineConnected>
+  <AllowTool_Context_MineConnected_Result>Designated {0} connected ore cell(s) for mining.</AllowTool_Context_MineConnected_Result>
+  <AllowTool_Context_SelectStripMine>Select "Strip mine" tool</AllowTool_Context_SelectStripMine>
+  <AllowTool_Context_HaulAll>Haul everything</AllowTool_Context_HaulAll>
+  <AllowTool_Context_HaulAll_Result>Designated {0} item(s) for hauling.</AllowTool_Context_HaulAll_Result>
+  <AllowTool_Context_StripAllEnemies>Strip all enemies</AllowTool_Context_StripAllEnemies>
+  <AllowTool_Context_StripEnemies_Result>Designated {0} enemy target(s) to strip.</AllowTool_Context_StripEnemies_Result>
+  <AllowTool_Context_HarvestAll>Harvest all plants</AllowTool_Context_HarvestAll>
+  <AllowTool_Context_HarvestHome>Harvest plants in home area</AllowTool_Context_HarvestHome>
+  <AllowTool_Context_ChopAllWood>Chop all wood</AllowTool_Context_ChopAllWood>
+  <AllowTool_Context_ChopWoodHome>Chop all wood in home area</AllowTool_Context_ChopWoodHome>
+  <AllowTool_Context_ChopWood_Result>Designated {0} tree(s) to chop.</AllowTool_Context_ChopWood_Result>
+  <AllowTool_Context_CutBlighted>Cut all blighted plants</AllowTool_Context_CutBlighted>
+  <AllowTool_Context_CutBlighted_Result>Designated {0} blighted plant(s) to cut.</AllowTool_Context_CutBlighted_Result>
+  <AllowTool_Context_HuntAll>Hunt all animals</AllowTool_Context_HuntAll>
+  <AllowTool_Context_HuntAll_Result>Designated {0} animal(s) to hunt.</AllowTool_Context_HuntAll_Result>
+  <AllowTool_Context_CancelOfType>Cancel all of this type</AllowTool_Context_CancelOfType>
+  <AllowTool_Context_CancelBlueprints>Cancel all building blueprints</AllowTool_Context_CancelBlueprints>
+  <AllowTool_Context_CancelAllOrders>Cancel all orders on map</AllowTool_Context_CancelAllOrders>
+  <AllowTool_Context_Cancel_Result>Cancelled {0} order(s).</AllowTool_Context_Cancel_Result>
+  <AllowTool_Context_NoTargets>No eligible targets found.</AllowTool_Context_NoTargets>
+</LanguageData>

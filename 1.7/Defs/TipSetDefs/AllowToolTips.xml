@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <TipSetDef>
+    <defName>AllowToolTips</defName>
+    <tips>
+      <li TKey="AllowTool_RightClickContext">Right-click most tools in the Orders menu (or press =) to access quick map-wide context actions.</li>
+      <li TKey="AllowTool_SelectSimilar">Use Select Similar to select matching items or plants; hold Alt while dragging to bypass the selection limit.</li>
+      <li TKey="AllowTool_HaulUrgently">Hold Shift while designating items with Haul Urgently to interrupt colonists from lower-priority tasks immediately.</li>
+      <li TKey="AllowTool_FinishOff">Hold Shift when using Finish Off to include friendly or allied downed pawns in addition to hostile creatures.</li>
+      <li TKey="AllowTool_StripMine">Hold Shift when picking up Strip Mine (or enable the dialog in settings) to customize shaft spacing and grid offset.</li>
+      <li TKey="AllowTool_DraftedHunt">Right-click the Drafted Hunt gizmo on a drafted colonist to configure finishing downed prey, designated-only mode, and auto-unforbid.</li>
+    </tips>
+  </TipSetDef>
+</Defs>

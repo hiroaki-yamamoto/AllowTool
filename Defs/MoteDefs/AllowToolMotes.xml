@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThingDef ParentName="MoteBase">
+    <defName>MoteWeaponGlint</defName>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <mote>
+      <fadeInTime>0.06</fadeInTime>
+      <solidTime>0.12</solidTime>
+      <fadeOutTime>0.22</fadeOutTime>
+      <growthRate>1.2</growthRate>
+    </mote>
+    <graphicData>
+      <texPath>AllowTool/UI/Motes/WeaponGlint</texPath>
+    </graphicData>
+  </ThingDef>
+</Defs>

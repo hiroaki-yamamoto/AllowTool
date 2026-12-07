@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <WorkTypeDef>
+    <defName>HaulingUrgent</defName>
+    <labelShort>Haul+</labelShort>
+    <pawnLabel>Urgent hauler</pawnLabel>
+    <gerundLabel>hauling urgently</gerundLabel>
+    <description>Haul items marked for urgent hauling before ordinary hauling and lower-priority work.</description>
+    <verb>Haul urgently</verb>
+    <naturalPriority>1180</naturalPriority>
+    <alwaysStartActive>true</alwaysStartActive>
+    <requireCapableColonist>true</requireCapableColonist>
+    <workTags>
+      <li>ManualDumb</li>
+      <li>Hauling</li>
+      <li>Commoner</li>
+      <li>AllWork</li>
+    </workTags>
+  </WorkTypeDef>
+
+  <WorkTypeDef>
+    <defName>FinishingOff</defName>
+    <labelShort>Finish</labelShort>
+    <pawnLabel>Finisher</pawnLabel>
+    <gerundLabel>finishing off</gerundLabel>
+    <description>Quickly finish off downed creatures marked for finishing off.</description>
+    <verb>Finish off</verb>
+    <naturalPriority>1140</naturalPriority>
+    <visible>false</visible>
+    <alwaysStartActive>true</alwaysStartActive>
+    <requireCapableColonist>false</requireCapableColonist>
+    <relevantSkills>
+      <li>Melee</li>
+    </relevantSkills>
+    <workTags>
+      <li>Violent</li>
+      <li>Commoner</li>
+      <li>AllWork</li>
+    </workTags>
+  </WorkTypeDef>
+</Defs>

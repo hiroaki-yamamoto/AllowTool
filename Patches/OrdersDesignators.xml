@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationInsert">
+        <xpath>Defs/DesignationCategoryDef[defName="Orders"]/specialDesignatorClasses/li[text()="Designator_Unforbid"]</xpath>
+        <order>Prepend</order>
+        <value>
+          <li>AllowTool.Designators.Designator_Allow</li>
+          <li>AllowTool.Designators.Designator_Forbid</li>
+          <li>AllowTool.Designators.Designator_AllowAll</li>
+          <li>AllowTool.Designators.Designator_SelectSimilar</li>
+          <li>AllowTool.Designators.Designator_HaulUrgently</li>
+          <li>AllowTool.Designators.Designator_FinishOff</li>
+          <li>AllowTool.Designators.Designator_HarvestFullyGrown</li>
+          <li>AllowTool.Designators.Designator_StripMine</li>
+        </value>
+      </li>
+      <li Class="PatchOperationRemove">
+        <xpath>Defs/DesignationCategoryDef[defName="Orders"]/specialDesignatorClasses/li[text()="Designator_Unforbid" or text()="Designator_Forbid"]</xpath>
+      </li>
+    </operations>
+  </Operation>
+</Patch>

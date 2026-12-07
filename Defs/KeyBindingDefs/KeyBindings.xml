@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <KeyBindingDef Name="AllowToolBindingBase" Abstract="true">
+    <category>AllowTool</category>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_DesignatorAllow</defName>
+    <label>allow tool</label>
+    <defaultKeyCodeA>Z</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_DesignatorForbid</defName>
+    <label>forbid tool</label>
+    <defaultKeyCodeA>End</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_DesignatorAllowAll</defName>
+    <label>allow everything</label>
+    <defaultKeyCodeA>Home</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_DesignatorSelectSimilar</defName>
+    <label>select similar</label>
+    <defaultKeyCodeA>P</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_DesignatorHaulUrgently</defName>
+    <label>haul urgently</label>
+    <defaultKeyCodeA>O</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_DesignatorFinishOff</defName>
+    <label>finish off</label>
+    <defaultKeyCodeA>None</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_DesignatorHarvestFullyGrown</defName>
+    <label>harvest fully grown</label>
+    <defaultKeyCodeA>None</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_DesignatorStripMine</defName>
+    <label>strip mine</label>
+    <defaultKeyCodeA>None</defaultKeyCodeA>
+  </KeyBindingDef>
+
+  <KeyBindingDef ParentName="AllowToolBindingBase">
+    <defName>AllowTool_ToolContextMenuAction</defName>
+    <label>context action</label>
+    <defaultKeyCodeA>Equals</defaultKeyCodeA>
+  </KeyBindingDef>
+</Defs>
