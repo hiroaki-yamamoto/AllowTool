@@ -23,7 +23,7 @@ jobs:
         run: dotnet restore AllowTool.slnx
 
       - name: Build solution
-        run: dotnet build AllowTool.slnx --no-restore -c Debug
+        run: dotnet build --no-restore -c Debug
 
       - name: Run unit tests
-        run: dotnet test --project AllowTool.Tests/AllowTool.Tests.csproj --no-restore -c Debug
+        run: dotnet test --no-restore -c Debug
