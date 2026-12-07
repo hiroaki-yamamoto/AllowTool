@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using AllowTool.Context;
 using AllowTool.Core;
+using AllowTool.Designators;
+using AllowTool.Logic;
 using HarmonyLib;
 using UnityEngine;
 using Verse;
@@ -17,6 +19,9 @@ namespace AllowTool.Patches
     private static readonly ConditionalWeakTable<FloatMenuOption, object> _contextOptions =
       new ConditionalWeakTable<FloatMenuOption, object>();
 
+    private static readonly ConditionalWeakTable<Gizmo, Designator> _reverseGizmoDesignators =
+      new ConditionalWeakTable<Gizmo, Designator>();
+
     private static readonly object _marker = new object();
 
     /// <summary>
@@ -28,30 +33,41 @@ namespace AllowTool.Patches
       return option != null && _contextOptions.TryGetValue(option, out _);
     }
 
+    internal static bool TryGetReverseDesignator(
+      Gizmo? gizmo,
+      out Designator? designator)
+    {
+      if (gizmo == null)
+      {
+        designator = null;
+        return false;
+      }
+
+      return _reverseGizmoDesignators.TryGetValue(gizmo, out designator);
+    }
+
+    internal static void AppendContextOptions(
+      Designator designator,
+      ref IEnumerable<FloatMenuOption> options)
+    {
+      if (!ContextActionRegistry.HasEnabledActions(designator))
+      {
+        return;
+      }
+
+      options = ContextMenuOptionMerger.AppendAndMark(
+        options,
+        ContextActionExecutor.BuildFloatMenuOptions(designator),
+        static opt => _contextOptions.AddOrUpdate(opt, _marker));
+    }
+
     [HarmonyPostfix]
     [HarmonyPatch(nameof(Designator.RightClickFloatMenuOptions), MethodType.Getter)]
     public static void RightClickFloatMenuOptions_Postfix(
       Designator __instance,
       ref IEnumerable<FloatMenuOption> __result)
     {
-      if (!ContextActionRegistry.HasEnabledActions(__instance))
-      {
-        return;
-      }
-
-      var combined = new List<FloatMenuOption>();
-      if (__result != null)
-      {
-        combined.AddRange(__result);
-      }
-
-      foreach (FloatMenuOption opt in ContextActionExecutor.BuildFloatMenuOptions(__instance))
-      {
-        _contextOptions.AddOrUpdate(opt, _marker);
-        combined.Add(opt);
-      }
-
-      __result = combined;
+      AppendContextOptions(__instance, ref __result);
     }
 
     [HarmonyPostfix]
@@ -71,7 +87,17 @@ namespace AllowTool.Patches
       Designator __instance,
       ref Command_Action __result)
     {
-      if (__result == null || !AllowToolMod.SettingsData.EnableShiftClickToolPickup)
+      if (__result == null)
+      {
+        return;
+      }
+
+      if (__instance is Designator_SelectSimilar)
+      {
+        _reverseGizmoDesignators.AddOrUpdate(__result, __instance);
+      }
+
+      if (!AllowToolMod.SettingsData.EnableShiftClickToolPickup)
       {
         return;
       }
