@@ -10,7 +10,8 @@ namespace AllowTool.Work
   /// </summary>
   public static class PickUpAndHaulBridge
   {
-    private static bool _checked;
+    private static readonly object _lookupGate = new object();
+    private static volatile bool _checked;
     private static WorkGiver_Scanner? _puahScanner;
 
     /// <summary>
@@ -35,16 +36,24 @@ namespace AllowTool.Work
 
     private static WorkGiver_Scanner? GetScanner()
     {
-      if (!_checked)
+      if (_checked)
       {
-        _checked = true;
-        WorkGiverDef? def = DefDatabase<WorkGiverDef>.GetNamedSilentFail("HaulToInventory");
-        if (def?.Worker is WorkGiver_Scanner scanner)
-        {
-          _puahScanner = scanner;
-        }
+        return _puahScanner;
       }
-      return _puahScanner;
+
+      lock (_lookupGate)
+      {
+        if (!_checked)
+        {
+          WorkGiverDef? def = DefDatabase<WorkGiverDef>.GetNamedSilentFail("HaulToInventory");
+          if (def?.Worker is WorkGiver_Scanner scanner)
+          {
+            _puahScanner = scanner;
+          }
+          _checked = true;
+        }
+        return _puahScanner;
+      }
     }
   }
 }

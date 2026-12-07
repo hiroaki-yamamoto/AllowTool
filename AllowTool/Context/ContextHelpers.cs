@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Core;
 using AllowTool.Logic;
 using RimWorld;
@@ -16,6 +15,7 @@ namespace AllowTool.Context
     /// <summary>
     /// Appends enabled AllowTool reverse designators to <paramref name="designators"/>.
     /// </summary>
+    /// <param name="designators">Target list from <see cref="ReverseDesignatorDatabase"/>.</param>
     public static void InjectInto(List<Designator> designators)
     {
       if (designators == null)
@@ -43,7 +43,7 @@ namespace AllowTool.Context
 
     private static bool ContainsDesignatorType(
       List<Designator> designators,
-      System.Type targetType)
+      Type targetType)
     {
       for (int i = 0; i < designators.Count; i++)
       {
@@ -69,6 +69,9 @@ namespace AllowTool.Context
     /// Draws the context menu mouse icon badge over <paramref name="designator"/>
     /// if enabled and applicable.
     /// </summary>
+    /// <param name="designator">Designator button being drawn.</param>
+    /// <param name="topLeft">Top-left screen coordinate of the gizmo.</param>
+    /// <param name="width">Rendered gizmo width.</param>
     public static void DrawBadgeIfApplicable(
       Designator designator,
       Vector2 topLeft,
@@ -149,7 +152,8 @@ namespace AllowTool.Context
         return;
       }
 
-      Designator? ordersDesignator = FindToolInOrders(tool.DesignatorType) ?? tool.Factory();
+      Designator ordersDesignator =
+        ToolRegistry.FindOrdersDesignator(tool.DesignatorType) ?? tool.Factory();
       if (ordersDesignator is Designators.Designator_AllowAll allowAll)
       {
         allowAll.ProcessInput(ev);
@@ -217,24 +221,6 @@ namespace AllowTool.Context
         if (binding != null && binding.KeyDownEvent)
         {
           return tool;
-        }
-      }
-      return null;
-    }
-
-    private static Designator? FindToolInOrders(System.Type type)
-    {
-      DesignationCategoryDef? orders = AllowToolDefOf.Orders;
-      if (orders == null)
-      {
-        return null;
-      }
-      List<Designator> all = orders.AllResolvedDesignators;
-      for (int i = 0; i < all.Count; i++)
-      {
-        if (all[i].GetType() == type)
-        {
-          return all[i];
         }
       }
       return null;

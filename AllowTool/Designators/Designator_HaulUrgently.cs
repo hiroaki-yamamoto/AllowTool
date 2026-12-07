@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Core;
 using RimWorld;
 using UnityEngine;
@@ -14,6 +13,7 @@ namespace AllowTool.Designators
   public sealed class Designator_HaulUrgently : Designator_AllowToolBase
   {
     private int _designatedCount;
+    private bool _inMultiCellBatch;
 
     /// <inheritdoc />
     protected override string ToolId => "HaulUrgently";
@@ -102,8 +102,17 @@ namespace AllowTool.Designators
     public override void DesignateMultiCell(IEnumerable<IntVec3> cells)
     {
       _designatedCount = 0;
-      base.DesignateMultiCell(cells);
-      if (_designatedCount > 0 && IsShiftHeld())
+      _inMultiCellBatch = true;
+      try
+      {
+        base.DesignateMultiCell(cells);
+      }
+      finally
+      {
+        _inMultiCellBatch = false;
+      }
+
+      if (_designatedCount > 0 && ModifierKeys.IsShiftHeld())
       {
         InterruptEligibleHaulers(Map);
       }
@@ -113,7 +122,7 @@ namespace AllowTool.Designators
     protected override void FinalizeDesignationSucceeded()
     {
       base.FinalizeDesignationSucceeded();
-      if (IsShiftHeld())
+      if (!_inMultiCellBatch && ModifierKeys.IsShiftHeld())
       {
         InterruptEligibleHaulers(Map);
       }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Core;
 using AllowTool.Logic;
 using RimWorld;
@@ -34,16 +33,30 @@ namespace AllowTool.Designators
     }
 
     /// <inheritdoc />
+    protected override Func<IntVec3, bool> CreateHighlightCellPredicate()
+    {
+      HashSet<SelectionMatcher.ItemTemplateKey>? templateSet = CollectSelectedTemplateSet();
+      return cell => CanDesignateCellWithTemplates(cell, templateSet);
+    }
+
+    /// <inheritdoc />
     public override AcceptanceReport CanDesignateCell(IntVec3 loc)
+    {
+      HashSet<SelectionMatcher.ItemTemplateKey>? templateSet = CollectSelectedTemplateSet();
+      return CanDesignateCellWithTemplates(loc, templateSet);
+    }
+
+    private bool CanDesignateCellWithTemplates(
+      IntVec3 loc,
+      HashSet<SelectionMatcher.ItemTemplateKey>? templateSet)
     {
       if (!loc.InBounds(Map) || loc.Fogged(Map))
       {
         return false;
       }
 
-      List<SelectionMatcher.ItemTemplateKey> templates = CollectSelectedTemplates();
       List<Thing> things = loc.GetThingList(Map);
-      if (templates.Count == 0)
+      if (templateSet == null || templateSet.Count == 0)
       {
         for (int i = 0; i < things.Count; i++)
         {
@@ -55,11 +68,10 @@ namespace AllowTool.Designators
         return false;
       }
 
-      var set = new HashSet<SelectionMatcher.ItemTemplateKey>(templates);
       for (int i = 0; i < things.Count; i++)
       {
         Thing t = things[i];
-        if (IsEligibleThing(t) && set.Contains(CreateTemplateKey(t)))
+        if (IsEligibleThing(t) && templateSet.Contains(CreateTemplateKey(t)))
         {
           return true;
         }
@@ -97,8 +109,8 @@ namespace AllowTool.Designators
     public override void DesignateMultiCell(IEnumerable<IntVec3> cells)
     {
       List<SelectionMatcher.ItemTemplateKey> templates = CollectSelectedTemplates();
-      bool shiftHeld = IsShiftHeld();
-      bool altHeld = IsAltHeld();
+      bool shiftHeld = ModifierKeys.IsShiftHeld();
+      bool altHeld = ModifierKeys.IsAltHeld();
 
       var cellList = new List<IntVec3>();
       foreach (IntVec3 c in cells)
@@ -159,7 +171,7 @@ namespace AllowTool.Designators
     /// <inheritdoc />
     public override void DrawMouseAttachments()
     {
-      if (CollectSelectedTemplates().Count == 0)
+      if (!HasSelectedTemplate())
       {
         GenUI.DrawMouseAttachment(
           icon,
@@ -167,6 +179,23 @@ namespace AllowTool.Designators
         return;
       }
       base.DrawMouseAttachments();
+    }
+
+    /// <summary>
+    /// Returns <c>true</c> if at least one spawned selectable <see cref="Thing"/>
+    /// is currently selected without allocating temporary collections.
+    /// </summary>
+    public static bool HasSelectedTemplate()
+    {
+      List<object> selected = Find.Selector.SelectedObjectsListForReading;
+      for (int i = 0; i < selected.Count; i++)
+      {
+        if (selected[i] is Thing t && t.Spawned && t.def.selectable)
+        {
+          return true;
+        }
+      }
+      return false;
     }
 
     /// <inheritdoc />
@@ -193,21 +222,25 @@ namespace AllowTool.Designators
     /// </summary>
     public static List<SelectionMatcher.ItemTemplateKey> CollectSelectedTemplates()
     {
-      var templates = new List<SelectionMatcher.ItemTemplateKey>();
-      var seen = new HashSet<SelectionMatcher.ItemTemplateKey>();
+      HashSet<SelectionMatcher.ItemTemplateKey>? set = CollectSelectedTemplateSet();
+      return set == null
+        ? new List<SelectionMatcher.ItemTemplateKey>()
+        : new List<SelectionMatcher.ItemTemplateKey>(set);
+    }
+
+    private static HashSet<SelectionMatcher.ItemTemplateKey>? CollectSelectedTemplateSet()
+    {
       List<object> selected = Find.Selector.SelectedObjectsListForReading;
+      HashSet<SelectionMatcher.ItemTemplateKey>? seen = null;
       for (int i = 0; i < selected.Count; i++)
       {
         if (selected[i] is Thing t && t.Spawned && t.def.selectable)
         {
-          SelectionMatcher.ItemTemplateKey key = CreateTemplateKey(t);
-          if (seen.Add(key))
-          {
-            templates.Add(key);
-          }
+          seen ??= new HashSet<SelectionMatcher.ItemTemplateKey>();
+          seen.Add(CreateTemplateKey(t));
         }
       }
-      return templates;
+      return seen;
     }
 
     /// <summary>

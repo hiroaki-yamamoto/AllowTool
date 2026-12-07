@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using AllowTool.Core;
 using AllowTool.Designators;
@@ -51,9 +50,7 @@ namespace AllowTool.Patches
           return;
         }
 
-        bool shiftHeld = Event.current?.shift == true ||
-          Input.GetKey(KeyCode.LeftShift) ||
-          Input.GetKey(KeyCode.RightShift);
+        bool shiftHeld = ModifierKeys.IsShiftHeld();
 
         List<Pawn> clickedPawns = context.ClickedPawns;
         for (int i = 0; i < clickedPawns.Count; i++)
@@ -128,7 +125,7 @@ namespace AllowTool.Patches
         {
           if (DesignatorPatches.IsAllowToolContextOption(options[i]))
           {
-            _watermarkedMenus.Add(__instance, _marker);
+            _watermarkedMenus.AddOrUpdate(__instance, _marker);
             return;
           }
         }

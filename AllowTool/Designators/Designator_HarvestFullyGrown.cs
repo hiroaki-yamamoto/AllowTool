@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Core;
 using RimWorld;
 using UnityEngine;
@@ -60,9 +59,11 @@ namespace AllowTool.Designators
       {
         return false;
       }
+      bool shift = ModifierKeys.IsShiftHeld();
+      bool ctrl = ModifierKeys.IsControlHeld();
       return IsEligiblePlant(
-        plant, Map, nonTreesOnly: IsShiftHeld() && !IsControlHeld(),
-        treesOnly: IsControlHeld() && !IsShiftHeld());
+        plant, Map, nonTreesOnly: shift && !ctrl,
+        treesOnly: ctrl && !shift);
     }
 
     /// <inheritdoc />

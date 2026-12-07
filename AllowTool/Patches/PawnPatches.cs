@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Combat;
 using AllowTool.Core;
 using HarmonyLib;
@@ -26,9 +25,7 @@ namespace AllowTool.Patches
         return;
       }
 
-      var list = new List<Gizmo>(__result);
-      list.Add(draftedHunt);
-      __result = list;
+      __result = AppendGizmo(__result, draftedHunt);
     }
 
     [HarmonyPostfix]
@@ -53,6 +50,15 @@ namespace AllowTool.Patches
       {
         ForbidUtility.SetForbidden(__instance.Corpse, false, warnOnFail: false);
       }
+    }
+
+    private static IEnumerable<Gizmo> AppendGizmo(IEnumerable<Gizmo> source, Gizmo extra)
+    {
+      foreach (Gizmo existing in source)
+      {
+        yield return existing;
+      }
+      yield return extra;
     }
   }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Core;
 using RimWorld;
 using UnityEngine;
@@ -38,7 +37,7 @@ namespace AllowTool.Designators
       {
         return;
       }
-      ExecuteOnMap(Map, IsControlHeld(), IsShiftHeld());
+      ExecuteOnMap(Map, ModifierKeys.IsControlHeld(), ModifierKeys.IsShiftHeld());
     }
 
     /// <summary>

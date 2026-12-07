@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Core;
 using RimWorld;
 using UnityEngine;
@@ -61,7 +60,7 @@ namespace AllowTool.Designators
       {
         return false;
       }
-      return IsEligibleTarget(pawn, Map, includeFriendly: IsShiftHeld());
+      return IsEligibleTarget(pawn, Map, includeFriendly: ModifierKeys.IsShiftHeld());
     }
 
     /// <inheritdoc />

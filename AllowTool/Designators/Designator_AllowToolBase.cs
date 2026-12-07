@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Core;
 using RimWorld;
 using UnityEngine;
@@ -8,7 +7,7 @@ namespace AllowTool.Designators
 {
   /// <summary>
   /// Shared base class for AllowTool Architect designators providing unified
-  /// visibility gating, modifier key queries, and drag highlight rendering.
+  /// visibility gating and drag highlight rendering.
   /// </summary>
   public abstract class Designator_AllowToolBase : Designator
   {
@@ -38,31 +37,14 @@ namespace AllowTool.Designators
       soundDragChanged = SoundDefOf.Designate_DragStandard_Changed;
     }
 
-    /// <summary>Returns <c>true</c> if either Shift key is currently held.</summary>
-    protected static bool IsShiftHeld()
+    /// <summary>
+    /// Creates a per-frame predicate used by <see cref="RenderHighlight"/> to test
+    /// each dragged cell. Subclasses may override this to hoist frame-invariant setup
+    /// out of the per-cell loop.
+    /// </summary>
+    protected virtual Func<IntVec3, bool> CreateHighlightCellPredicate()
     {
-      return Event.current?.shift == true ||
-        Input.GetKey(KeyCode.LeftShift) ||
-        Input.GetKey(KeyCode.RightShift);
-    }
-
-    /// <summary>Returns <c>true</c> if Control (or Command on macOS) is currently held.</summary>
-    protected static bool IsControlHeld()
-    {
-      return Event.current?.control == true ||
-        Event.current?.command == true ||
-        Input.GetKey(KeyCode.LeftControl) ||
-        Input.GetKey(KeyCode.RightControl) ||
-        Input.GetKey(KeyCode.LeftCommand) ||
-        Input.GetKey(KeyCode.RightCommand);
-    }
-
-    /// <summary>Returns <c>true</c> if either Alt key is currently held.</summary>
-    protected static bool IsAltHeld()
-    {
-      return Event.current?.alt == true ||
-        Input.GetKey(KeyCode.LeftAlt) ||
-        Input.GetKey(KeyCode.RightAlt);
+      return cell => CanDesignateCell(cell).Accepted;
     }
 
     /// <inheritdoc />
@@ -83,10 +65,12 @@ namespace AllowTool.Designators
       _highlightMat ??= MaterialPool.MatFrom(
         new MaterialRequest(tex, ShaderDatabase.MetaOverlay));
       GenDraw.DrawFieldEdges(dragCells);
+
+      Func<IntVec3, bool> canHighlightCell = CreateHighlightCellPredicate();
       for (int i = 0; i < dragCells.Count; i++)
       {
         IntVec3 cell = dragCells[i];
-        if (CanDesignateCell(cell).Accepted)
+        if (canHighlightCell(cell))
         {
           GenDraw.DrawTargetHighlightWithLayer(
             cell, AltitudeLayer.MetaOverlays, _highlightMat);

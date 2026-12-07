@@ -1,13 +1,11 @@
-using System;
-using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
 namespace AllowTool.Context
 {
   /// <summary>
-  /// Shared spatial scope traversal helpers for context menu actions,
-  /// deduplicating multi-cell things without unnecessary full-map cell scans.
+  /// Shared spatial and group-indexed scope traversal helpers for context menu
+  /// actions, deduplicating multi-cell things and taking mutation-safe snapshots.
   /// </summary>
   public static class MapTargetQuery
   {
@@ -20,32 +18,17 @@ namespace AllowTool.Context
     }
 
     /// <summary>
-    /// Visits every un-fogged spawned <see cref="Thing"/> inside the camera's visible area.
+    /// Visits every un-fogged spawned <see cref="Thing"/> inside the camera's visible area
+    /// using a mutation-safe snapshot.
     /// </summary>
     public static void ForEachVisibleThing(Map map, Action<Thing> visitor)
     {
-      CellRect rect = GetVisibleRect(map);
-      var seenIds = new HashSet<int>();
-      foreach (IntVec3 cell in rect)
-      {
-        if (!cell.InBounds(map) || cell.Fogged(map))
-        {
-          continue;
-        }
-        List<Thing> things = cell.GetThingList(map);
-        for (int i = 0; i < things.Count; i++)
-        {
-          Thing t = things[i];
-          if (t.Spawned && seenIds.Add(t.thingIDNumber))
-          {
-            visitor(t);
-          }
-        }
-      }
+      ForEachThingInCells(map, GetVisibleRect(map), visitor);
     }
 
     /// <summary>
-    /// Visits every un-fogged spawned <see cref="Thing"/> inside the Home area.
+    /// Visits every un-fogged spawned <see cref="Thing"/> inside the Home area
+    /// using a mutation-safe snapshot.
     /// </summary>
     public static void ForEachHomeAreaThing(Map map, Action<Thing> visitor)
     {
@@ -54,24 +37,7 @@ namespace AllowTool.Context
       {
         return;
       }
-
-      var seenIds = new HashSet<int>();
-      foreach (IntVec3 cell in home.ActiveCells)
-      {
-        if (!cell.InBounds(map) || cell.Fogged(map))
-        {
-          continue;
-        }
-        List<Thing> things = cell.GetThingList(map);
-        for (int i = 0; i < things.Count; i++)
-        {
-          Thing t = things[i];
-          if (t.Spawned && seenIds.Add(t.thingIDNumber))
-          {
-            visitor(t);
-          }
-        }
-      }
+      ForEachThingInCells(map, home.ActiveCells, visitor);
     }
 
     /// <summary>
@@ -80,14 +46,36 @@ namespace AllowTool.Context
     /// </summary>
     public static void ForEachMapThing(Map map, Action<Thing> visitor)
     {
-      List<Thing> all = map.listerThings.AllThings;
-      var snapshot = new List<Thing>(all.Count);
-      for (int i = 0; i < all.Count; i++)
+      VisitUnfoggedSnapshot(map, map.listerThings.AllThings, visitor);
+    }
+
+    /// <summary>
+    /// Visits every un-fogged spawned <see cref="Thing"/> in RimWorld's indexed
+    /// <paramref name="group"/> bucket over a mutation-safe snapshot, avoiding
+    /// full-map scans over unrelated things.
+    /// </summary>
+    public static void ForEachMapThingInGroup(
+      Map map,
+      ThingRequestGroup group,
+      Action<Thing> visitor)
+    {
+      VisitUnfoggedSnapshot(map, map.listerThings.ThingsInGroup(group), visitor);
+    }
+
+    /// <summary>
+    /// Visits every un-fogged spawned <see cref="Pawn"/> on <paramref name="map"/>
+    /// over a mutation-safe snapshot.
+    /// </summary>
+    public static void ForEachSpawnedPawn(Map map, Action<Thing> visitor)
+    {
+      IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
+      var snapshot = new List<Thing>(pawns.Count);
+      for (int i = 0; i < pawns.Count; i++)
       {
-        Thing t = all[i];
-        if (t.Spawned && !t.Position.Fogged(map))
+        Pawn p = pawns[i];
+        if (p.Spawned && !p.Position.Fogged(map))
         {
-          snapshot.Add(t);
+          snapshot.Add(p);
         }
       }
 
@@ -121,6 +109,58 @@ namespace AllowTool.Context
         }
       });
       return count;
+    }
+
+    private static void ForEachThingInCells(
+      Map map,
+      IEnumerable<IntVec3> cells,
+      Action<Thing> visitor)
+    {
+      var seenIds = new HashSet<int>();
+      var snapshot = new List<Thing>();
+
+      foreach (IntVec3 cell in cells)
+      {
+        if (!cell.InBounds(map) || cell.Fogged(map))
+        {
+          continue;
+        }
+        List<Thing> things = cell.GetThingList(map);
+        for (int i = 0; i < things.Count; i++)
+        {
+          Thing t = things[i];
+          if (t.Spawned && seenIds.Add(t.thingIDNumber))
+          {
+            snapshot.Add(t);
+          }
+        }
+      }
+
+      for (int i = 0; i < snapshot.Count; i++)
+      {
+        visitor(snapshot[i]);
+      }
+    }
+
+    private static void VisitUnfoggedSnapshot(
+      Map map,
+      List<Thing> source,
+      Action<Thing> visitor)
+    {
+      var snapshot = new List<Thing>(source.Count);
+      for (int i = 0; i < source.Count; i++)
+      {
+        Thing t = source[i];
+        if (t.Spawned && !t.Position.Fogged(map))
+        {
+          snapshot.Add(t);
+        }
+      }
+
+      for (int i = 0; i < snapshot.Count; i++)
+      {
+        visitor(snapshot[i]);
+      }
     }
   }
 }

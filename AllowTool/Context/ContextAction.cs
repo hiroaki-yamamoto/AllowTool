@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using AllowTool.Core;
 using AllowTool.Logic;
 using Verse;

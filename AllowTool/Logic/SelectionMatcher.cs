@@ -1,13 +1,33 @@
-using System;
-using System.Collections.Generic;
-
 namespace AllowTool.Logic
 {
   /// <summary>
   /// Pure template-matching and closest-first truncation helper for Select Similar.
+  /// Thread-safe and stateless.
   /// </summary>
   public static class SelectionMatcher
   {
+    private sealed class FarthestFirstComparer : IComparer<(long DistSq, int Order)>
+    {
+      public static readonly FarthestFirstComparer Instance = new FarthestFirstComparer();
+
+      public int Compare((long DistSq, int Order) x, (long DistSq, int Order) y)
+      {
+        int distCmp = y.DistSq.CompareTo(x.DistSq);
+        return distCmp != 0 ? distCmp : y.Order.CompareTo(x.Order);
+      }
+    }
+
+    private sealed class NearestFirstComparer : IComparer<(long DistSq, int Order)>
+    {
+      public static readonly NearestFirstComparer Instance = new NearestFirstComparer();
+
+      public int Compare((long DistSq, int Order) x, (long DistSq, int Order) y)
+      {
+        int distCmp = x.DistSq.CompareTo(y.DistSq);
+        return distCmp != 0 ? distCmp : x.Order.CompareTo(y.Order);
+      }
+    }
+
     /// <summary>
     /// Represents an item template key composed of a definition identifier and
     /// an optional material/stuff identifier.
@@ -124,8 +144,10 @@ namespace AllowTool.Logic
 
     /// <summary>
     /// Filters <paramref name="candidates"/> matching any key in <paramref name="templates"/>.
-    /// Only sorts by squared distance to (<paramref name="anchorX"/>, <paramref name="anchorZ"/>)
-    /// when matches exceed <paramref name="limit"/> and <paramref name="bypassLimit"/> is false.
+    /// When <paramref name="bypassLimit"/> is <c>false</c> and matches exceed
+    /// <paramref name="limit"/> (<c>K</c>), selects the <c>K</c> closest candidates to
+    /// (<paramref name="anchorX"/>, <paramref name="anchorZ"/>) in $O(M \log K)$ time and
+    /// $O(K)$ space using a bounded max-heap instead of sorting all $M$ matches.
     /// </summary>
     /// <typeparam name="T">Candidate item type.</typeparam>
     /// <param name="templates">Allowed template keys.</param>
@@ -163,44 +185,86 @@ namespace AllowTool.Logic
       var templateSet = templates as HashSet<ItemTemplateKey>
         ?? new HashSet<ItemTemplateKey>(templates);
 
-      var matched = new List<Candidate<T>>();
+      if (bypassLimit)
+      {
+        var all = new List<T>();
+        foreach (Candidate<T> candidate in candidates)
+        {
+          if (templateSet.Contains(candidate.Key))
+          {
+            all.Add(candidate.Item);
+          }
+        }
+        return new MatchResult<T>(all, all.Count, false);
+      }
+
+      // Collect up to `limit` items in input order first; only allocate the
+      // bounded max-heap if matches actually exceed `limit`.
+      var initialMatches = new List<Candidate<T>>(limit);
+      PriorityQueue<(T Item, long DistSq, int Order), (long DistSq, int Order)>? maxHeap = null;
+      int totalMatches = 0;
+
       foreach (Candidate<T> candidate in candidates)
       {
-        if (templateSet.Contains(candidate.Key))
+        if (!templateSet.Contains(candidate.Key))
         {
-          matched.Add(candidate);
+          continue;
+        }
+
+        int order = totalMatches++;
+        if (maxHeap == null)
+        {
+          if (initialMatches.Count < limit)
+          {
+            initialMatches.Add(candidate);
+            continue;
+          }
+
+          maxHeap = new PriorityQueue<(T Item, long DistSq, int Order), (long DistSq, int Order)>(
+            limit,
+            FarthestFirstComparer.Instance);
+          for (int i = 0; i < initialMatches.Count; i++)
+          {
+            Candidate<T> existing = initialMatches[i];
+            long distSq = ComputeDistanceSquared(existing.X, existing.Z, anchorX, anchorZ);
+            maxHeap.Enqueue((existing.Item, distSq, i), (distSq, i));
+          }
+          initialMatches.Clear();
+        }
+
+        long candidateDistSq = ComputeDistanceSquared(candidate.X, candidate.Z, anchorX, anchorZ);
+        var priority = (candidateDistSq, order);
+        if (maxHeap.TryPeek(out _, out var farthestPriority) &&
+            NearestFirstComparer.Instance.Compare(priority, farthestPriority) < 0)
+        {
+          maxHeap.DequeueEnqueue((candidate.Item, candidateDistSq, order), priority);
         }
       }
 
-      int totalMatches = matched.Count;
-      if (bypassLimit || totalMatches <= limit)
+      if (maxHeap == null)
       {
-        var all = new List<T>(totalMatches);
-        for (int i = 0; i < totalMatches; i++)
+        var selected = new List<T>(initialMatches.Count);
+        for (int i = 0; i < initialMatches.Count; i++)
         {
-          all.Add(matched[i].Item);
+          selected.Add(initialMatches[i].Item);
         }
-        return new MatchResult<T>(all, totalMatches, false);
+        return new MatchResult<T>(selected, totalMatches, false);
       }
 
-      // Only sort when truncation is actually needed.
-      matched.Sort((a, b) =>
+      // Dequeuing from a max-heap yields farthest-to-nearest; reverse into closest-first order.
+      var closest = new T[maxHeap.Count];
+      for (int i = closest.Length - 1; i >= 0; i--)
       {
-        long dax = (long)a.X - anchorX;
-        long daz = (long)a.Z - anchorZ;
-        long dbx = (long)b.X - anchorX;
-        long dbz = (long)b.Z - anchorZ;
-        long distA = dax * dax + daz * daz;
-        long distB = dbx * dbx + dbz * dbz;
-        return distA.CompareTo(distB);
-      });
-
-      var truncated = new List<T>(limit);
-      for (int i = 0; i < limit; i++)
-      {
-        truncated.Add(matched[i].Item);
+        closest[i] = maxHeap.Dequeue().Item;
       }
-      return new MatchResult<T>(truncated, totalMatches, true);
+      return new MatchResult<T>(closest, totalMatches, true);
+    }
+
+    private static long ComputeDistanceSquared(int x, int z, int anchorX, int anchorZ)
+    {
+      long dx = (long)x - anchorX;
+      long dz = (long)z - anchorZ;
+      return dx * dx + dz * dz;
     }
   }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Combat;
 using RimWorld;
 using Verse;
@@ -14,6 +13,7 @@ namespace AllowTool.Core
     private const int DraftedHuntEvalInterval = 15;
     private const int DesignationCleanupInterval = 120;
 
+    private readonly object _cleanupGate = new object();
     private readonly List<Designation> _cleanupBuffer = new List<Designation>();
     private DraftedHuntTracker _draftedHunt = new DraftedHuntTracker();
 
@@ -23,6 +23,7 @@ namespace AllowTool.Core
     /// <summary>
     /// Initializes a new <see cref="AllowToolMapComponent"/> for <paramref name="map"/>.
     /// </summary>
+    /// <param name="map">Owning RimWorld map.</param>
     public AllowToolMapComponent(Map map) : base(map)
     {
     }
@@ -63,21 +64,24 @@ namespace AllowTool.Core
         return;
       }
 
-      _cleanupBuffer.Clear();
-      foreach (Designation des in map.designationManager.SpawnedDesignationsOfDef(urgentDef))
+      lock (_cleanupGate)
       {
-        Thing? thing = des.target.Thing;
-        if (thing == null || !thing.Spawned || StoreUtility.IsInValidBestStorage(thing))
+        _cleanupBuffer.Clear();
+        foreach (Designation des in map.designationManager.SpawnedDesignationsOfDef(urgentDef))
         {
-          _cleanupBuffer.Add(des);
+          Thing? thing = des.target.Thing;
+          if (thing == null || !thing.Spawned || StoreUtility.IsInValidBestStorage(thing))
+          {
+            _cleanupBuffer.Add(des);
+          }
         }
-      }
 
-      for (int i = 0; i < _cleanupBuffer.Count; i++)
-      {
-        map.designationManager.RemoveDesignation(_cleanupBuffer[i]);
+        for (int i = 0; i < _cleanupBuffer.Count; i++)
+        {
+          map.designationManager.RemoveDesignation(_cleanupBuffer[i]);
+        }
+        _cleanupBuffer.Clear();
       }
-      _cleanupBuffer.Clear();
     }
   }
 }

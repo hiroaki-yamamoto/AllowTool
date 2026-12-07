@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
 using AllowTool.Core;
 using AllowTool.Designators;
 using AllowTool.Logic;
 using RimWorld;
-using UnityEngine;
 using Verse;
 
 namespace AllowTool.Context
@@ -15,18 +12,17 @@ namespace AllowTool.Context
   /// </summary>
   public static class ContextActionProviders
   {
-    private static bool _registered;
+    private static int _registered;
 
     /// <summary>
-    /// Registers all 14 context action provider groups once.
+    /// Registers all 14 context action provider groups once in a thread-safe manner.
     /// </summary>
     public static void RegisterAll()
     {
-      if (_registered)
+      if (Interlocked.Exchange(ref _registered, 1) != 0)
       {
         return;
       }
-      _registered = true;
 
       RegisterCustomToolActions();
       RegisterVanillaToolActions();
@@ -56,17 +52,17 @@ namespace AllowTool.Context
         new ContextAction(
           "AllowTool_Context_SelectSimilarMap",
           SoundDefOf.ThingSelected,
-          (_, _) => Designator_SelectSimilar.CollectSelectedTemplates().Count > 0,
+          (_, _) => Designator_SelectSimilar.HasSelectedTemplate(),
           (map, _) => SelectSimilarInScope(map, MapTargetQuery.ForEachMapThing)),
         new ContextAction(
           "AllowTool_Context_SelectSimilarVisible",
           SoundDefOf.ThingSelected,
-          (_, _) => Designator_SelectSimilar.CollectSelectedTemplates().Count > 0,
+          (_, _) => Designator_SelectSimilar.HasSelectedTemplate(),
           (map, _) => SelectSimilarInScope(map, MapTargetQuery.ForEachVisibleThing)),
         new ContextAction(
           "AllowTool_Context_SelectSimilarHome",
           SoundDefOf.ThingSelected,
-          (map, _) => Designator_SelectSimilar.CollectSelectedTemplates().Count > 0 &&
+          (map, _) => Designator_SelectSimilar.HasSelectedTemplate() &&
                       map.areaManager?.Home != null,
           (map, _) => SelectSimilarInScope(map, MapTargetQuery.ForEachHomeAreaThing)));
 
@@ -79,7 +75,7 @@ namespace AllowTool.Context
           {
             int count = MapTargetQuery.DesignateInScope(
               map, des, MapTargetQuery.ForEachVisibleThing);
-            if (count > 0 && IsShiftHeld())
+            if (count > 0 && ModifierKeys.IsShiftHeld())
             {
               Designator_HaulUrgently.InterruptEligibleHaulers(map);
             }
@@ -93,8 +89,8 @@ namespace AllowTool.Context
           (map, des) =>
           {
             int count = MapTargetQuery.DesignateInScope(
-              map, des, MapTargetQuery.ForEachMapThing);
-            if (count > 0 && IsShiftHeld())
+              map, des, ForEachMapHaulable);
+            if (count > 0 && ModifierKeys.IsShiftHeld())
             {
               Designator_HaulUrgently.InterruptEligibleHaulers(map);
             }
@@ -109,7 +105,7 @@ namespace AllowTool.Context
           (map, _) => map != null,
           (map, des) =>
           {
-            bool includeFriendly = IsShiftHeld();
+            bool includeFriendly = ModifierKeys.IsShiftHeld();
             IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
             int count = 0;
             for (int i = 0; i < pawns.Count; i++)
@@ -132,7 +128,7 @@ namespace AllowTool.Context
           SoundDefOf.Designate_HarvestPlants,
           (map, _) => map != null,
           (map, des) => MapTargetQuery.DesignateInScope(
-            map, des, MapTargetQuery.ForEachMapThing,
+            map, des, ForEachMapPlant,
             t => !SacredPlantFilter.IsProtectedSacredPlant(t)),
           "AllowTool_Context_Harvest_Result"),
         new ContextAction(
@@ -176,7 +172,7 @@ namespace AllowTool.Context
           SoundDefOf.Designate_Haul,
           (map, _) => map != null,
           (map, des) => MapTargetQuery.DesignateInScope(
-            map, des, MapTargetQuery.ForEachMapThing),
+            map, des, ForEachMapHaulable),
           "AllowTool_Context_HaulAll_Result"));
 
       ContextActionRegistry.Register<Designator_Strip>(
@@ -193,7 +189,7 @@ namespace AllowTool.Context
           SoundDefOf.Designate_HarvestPlants,
           (map, _) => map != null,
           (map, des) => MapTargetQuery.DesignateInScope(
-            map, des, MapTargetQuery.ForEachMapThing,
+            map, des, ForEachMapPlant,
             t => !SacredPlantFilter.IsProtectedSacredPlant(t)),
           "AllowTool_Context_Harvest_Result"),
         new ContextAction(
@@ -211,7 +207,7 @@ namespace AllowTool.Context
           SoundDefOf.Designate_HarvestWood,
           (map, _) => map != null,
           (map, des) => MapTargetQuery.DesignateInScope(
-            map, des, MapTargetQuery.ForEachMapThing,
+            map, des, ForEachMapPlant,
             t => !SacredPlantFilter.IsProtectedSacredPlant(t)),
           "AllowTool_Context_ChopWood_Result"),
         new ContextAction(
@@ -229,7 +225,7 @@ namespace AllowTool.Context
           SoundDefOf.Designate_CutPlants,
           (map, _) => map != null,
           (map, des) => MapTargetQuery.DesignateInScope(
-            map, des, MapTargetQuery.ForEachMapThing,
+            map, des, ForEachMapPlant,
             t => t is Plant p && p.Blighted && !SacredPlantFilter.IsProtectedSacredPlant(p)),
           "AllowTool_Context_CutBlighted_Result"));
 
@@ -239,7 +235,7 @@ namespace AllowTool.Context
           SoundDefOf.Designate_Hunt,
           (map, _) => map != null,
           (map, des) => MapTargetQuery.DesignateInScope(
-            map, des, MapTargetQuery.ForEachMapThing),
+            map, des, MapTargetQuery.ForEachSpawnedPawn),
           "AllowTool_Context_HuntAll_Result"));
 
       ContextActionRegistry.Register<Designator_Cancel>(
@@ -253,9 +249,9 @@ namespace AllowTool.Context
           "AllowTool_Context_CancelBlueprints",
           SoundDefOf.Designate_Cancel,
           (map, _) => map != null,
-          (map, des) => MapTargetQuery.DesignateInScope(
-            map, des, MapTargetQuery.ForEachMapThing,
-            t => t is Blueprint || t is Frame),
+          (map, des) =>
+            MapTargetQuery.DesignateInScope(map, des, ForEachMapBlueprint) +
+            MapTargetQuery.DesignateInScope(map, des, ForEachMapBuildingFrame),
           "AllowTool_Context_Cancel_Result"),
         new ContextAction(
           "AllowTool_Context_CancelAllOrders",
@@ -264,6 +260,18 @@ namespace AllowTool.Context
           (map, des) => ExecuteCancelAllOrders(map, des),
           "AllowTool_Context_Cancel_Result"));
     }
+
+    private static void ForEachMapPlant(Map map, Action<Thing> visitor) =>
+      MapTargetQuery.ForEachMapThingInGroup(map, ThingRequestGroup.Plant, visitor);
+
+    private static void ForEachMapHaulable(Map map, Action<Thing> visitor) =>
+      MapTargetQuery.ForEachMapThingInGroup(map, ThingRequestGroup.HaulableEver, visitor);
+
+    private static void ForEachMapBlueprint(Map map, Action<Thing> visitor) =>
+      MapTargetQuery.ForEachMapThingInGroup(map, ThingRequestGroup.Blueprint, visitor);
+
+    private static void ForEachMapBuildingFrame(Map map, Action<Thing> visitor) =>
+      MapTargetQuery.ForEachMapThingInGroup(map, ThingRequestGroup.BuildingFrame, visitor);
 
     private static int SelectSimilarInScope(
       Map map,
@@ -285,8 +293,8 @@ namespace AllowTool.Context
         }
       });
 
-      bool append = IsShiftHeld();
-      bool bypassLimit = IsAltHeld();
+      bool append = ModifierKeys.IsShiftHeld();
+      bool bypassLimit = ModifierKeys.IsAltHeld();
       IntVec3 anchor = Find.CameraDriver.MapPosition;
 
       Designator_SelectSimilar.ApplySelection(
@@ -418,23 +426,24 @@ namespace AllowTool.Context
     private static int ExecuteStripAllEnemies(Map map, Designator des)
     {
       int count = 0;
-      MapTargetQuery.ForEachMapThing(map, thing =>
+      MapTargetQuery.ForEachSpawnedPawn(map, thing =>
       {
-        bool isEnemyTarget = false;
         if (thing is Pawn p && p.Downed && p.Faction != null &&
-            p.Faction.HostileTo(Faction.OfPlayer))
+            p.Faction.HostileTo(Faction.OfPlayer) &&
+            des.CanDesignateThing(p).Accepted)
         {
-          isEnemyTarget = true;
+          des.DesignateThing(p);
+          count++;
         }
-        else if (thing is Corpse c && c.InnerPawn?.Faction != null &&
-                 c.InnerPawn.Faction.HostileTo(Faction.OfPlayer))
-        {
-          isEnemyTarget = true;
-        }
+      });
 
-        if (isEnemyTarget && des.CanDesignateThing(thing).Accepted)
+      MapTargetQuery.ForEachMapThingInGroup(map, ThingRequestGroup.Corpse, thing =>
+      {
+        if (thing is Corpse c && c.InnerPawn?.Faction != null &&
+            c.InnerPawn.Faction.HostileTo(Faction.OfPlayer) &&
+            des.CanDesignateThing(c).Accepted)
         {
-          des.DesignateThing(thing);
+          des.DesignateThing(c);
           count++;
         }
       });
@@ -541,16 +550,21 @@ namespace AllowTool.Context
         }
       }
 
-      if (cancelBlueprints || cancelFrames)
+      if (cancelBlueprints)
       {
-        MapTargetQuery.ForEachMapThing(map, thing =>
+        ForEachMapBlueprint(map, thing =>
         {
-          if ((cancelBlueprints && thing is Blueprint) ||
-              (cancelFrames && thing is Frame))
-          {
-            thing.Destroy(DestroyMode.Cancel);
-            cancelled++;
-          }
+          thing.Destroy(DestroyMode.Cancel);
+          cancelled++;
+        });
+      }
+
+      if (cancelFrames)
+      {
+        ForEachMapBuildingFrame(map, thing =>
+        {
+          thing.Destroy(DestroyMode.Cancel);
+          cancelled++;
         });
       }
 
@@ -576,27 +590,10 @@ namespace AllowTool.Context
         cancelled++;
       }
 
-      MapTargetQuery.ForEachMapThing(map, thing =>
-      {
-        if ((thing is Blueprint || thing is Frame) &&
-            cancelDes.CanDesignateThing(thing).Accepted)
-        {
-          cancelDes.DesignateThing(thing);
-          cancelled++;
-        }
-      });
+      cancelled += MapTargetQuery.DesignateInScope(map, cancelDes, ForEachMapBlueprint);
+      cancelled += MapTargetQuery.DesignateInScope(map, cancelDes, ForEachMapBuildingFrame);
 
       return cancelled;
     }
-
-    private static bool IsShiftHeld() =>
-      Event.current?.shift == true ||
-      Input.GetKey(KeyCode.LeftShift) ||
-      Input.GetKey(KeyCode.RightShift);
-
-    private static bool IsAltHeld() =>
-      Event.current?.alt == true ||
-      Input.GetKey(KeyCode.LeftAlt) ||
-      Input.GetKey(KeyCode.RightAlt);
   }
 }

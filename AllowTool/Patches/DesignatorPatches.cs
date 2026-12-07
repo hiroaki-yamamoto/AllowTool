@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using AllowTool.Context;
 using AllowTool.Core;
 using HarmonyLib;
-using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -50,7 +47,7 @@ namespace AllowTool.Patches
 
       foreach (FloatMenuOption opt in ContextActionExecutor.BuildFloatMenuOptions(__instance))
       {
-        _contextOptions.Add(opt, _marker);
+        _contextOptions.AddOrUpdate(opt, _marker);
         combined.Add(opt);
       }
 
@@ -82,37 +79,16 @@ namespace AllowTool.Patches
       Action? originalAction = __result.action;
       __result.action = () =>
       {
-        bool shift = Event.current?.shift == true ||
-          Input.GetKey(KeyCode.LeftShift) ||
-          Input.GetKey(KeyCode.RightShift);
-        if (shift)
+        if (ModifierKeys.IsShiftHeld())
         {
-          Designator target = FindMatchingOrdersTool(__instance) ?? __instance;
+          Designator target =
+            ToolRegistry.FindOrdersDesignator(__instance.GetType()) ?? __instance;
           Find.DesignatorManager.Select(target);
           target.Selected();
           return;
         }
         originalAction?.Invoke();
       };
-    }
-
-    private static Designator? FindMatchingOrdersTool(Designator reverse)
-    {
-      DesignationCategoryDef? orders = AllowToolDefOf.Orders;
-      if (orders == null)
-      {
-        return null;
-      }
-      Type reverseType = reverse.GetType();
-      List<Designator> all = orders.AllResolvedDesignators;
-      for (int i = 0; i < all.Count; i++)
-      {
-        if (all[i].GetType() == reverseType)
-        {
-          return all[i];
-        }
-      }
-      return null;
     }
   }
 }

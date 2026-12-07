@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Logic;
 using Xunit;
 
@@ -76,6 +75,28 @@ namespace AllowTool.Tests
         maxCells: 0);
 
       Assert.Empty(found);
+    }
+
+    [Fact]
+    public void FindCluster_NullArguments_ThrowArgumentNullException()
+    {
+      Assert.Throws<ArgumentNullException>(() =>
+        ConnectedClusterFinder.FindCluster(null!, _ => true, maxCells: 10));
+      Assert.Throws<ArgumentNullException>(() =>
+        ConnectedClusterFinder.FindCluster(Array.Empty<GridCoord>(), null!, maxCells: 10));
+    }
+
+    [Fact]
+    public void GridCoord_EqualityAndFormatting_BehaveConsistently()
+    {
+      var a = new GridCoord(3, -5);
+      var b = new GridCoord(3, -5);
+      var c = new GridCoord(3, 5);
+
+      Assert.True(a == b);
+      Assert.True(a != c);
+      Assert.Equal(a.GetHashCode(), b.GetHashCode());
+      Assert.Equal("(3, -5)", a.ToString());
     }
   }
 }

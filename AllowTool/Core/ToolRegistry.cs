@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
@@ -225,8 +223,18 @@ namespace AllowTool.Core
     /// </summary>
     public static T? FindOrdersDesignator<T>() where T : Designator
     {
+      return FindOrdersDesignator(typeof(T)) as T;
+    }
+
+    /// <summary>
+    /// Finds an active Orders <see cref="Designator"/> matching <paramref name="designatorType"/>.
+    /// </summary>
+    /// <param name="designatorType">Exact designator CLR type to locate.</param>
+    /// <returns>Matching Orders designator instance, or <c>null</c> if not found.</returns>
+    public static Designator? FindOrdersDesignator(Type? designatorType)
+    {
       DesignationCategoryDef? orders = AllowToolDefOf.Orders;
-      if (orders == null)
+      if (orders == null || designatorType == null)
       {
         return null;
       }
@@ -234,9 +242,9 @@ namespace AllowTool.Core
       List<Designator> all = orders.AllResolvedDesignators;
       for (int i = 0; i < all.Count; i++)
       {
-        if (all[i] is T match)
+        if (all[i].GetType() == designatorType)
         {
-          return match;
+          return all[i];
         }
       }
       return null;

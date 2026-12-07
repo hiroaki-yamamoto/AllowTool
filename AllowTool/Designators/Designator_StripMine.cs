@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Core;
 using AllowTool.Logic;
 using RimWorld;
@@ -53,7 +52,7 @@ namespace AllowTool.Designators
       _wasDragging = false;
       _dragAnchorCell = UI.MouseCell();
 
-      if (AllowToolMod.SettingsData.StripMineShowWindow || IsShiftHeld())
+      if (AllowToolMod.SettingsData.StripMineShowWindow || ModifierKeys.IsShiftHeld())
       {
         Window_StripMine.OpenOrFocus();
       }

@@ -8,8 +8,9 @@ namespace AllowTool.Core
   /// </summary>
   public static class SacredPlantFilter
   {
+    private static readonly object _lookupGate = new object();
     private static ThingDef? _poluxTreeDef;
-    private static bool _poluxLookedUp;
+    private static volatile bool _poluxLookedUp;
 
     /// <summary>
     /// Determines whether <paramref name="thing"/> is a protected sacred or special tree
@@ -49,12 +50,20 @@ namespace AllowTool.Core
 
     private static ThingDef? GetPoluxTreeDef()
     {
-      if (!_poluxLookedUp)
+      if (_poluxLookedUp)
       {
-        _poluxTreeDef = DefDatabase<ThingDef>.GetNamedSilentFail("Plant_TreePolux");
-        _poluxLookedUp = true;
+        return _poluxTreeDef;
       }
-      return _poluxTreeDef;
+
+      lock (_lookupGate)
+      {
+        if (!_poluxLookedUp)
+        {
+          _poluxTreeDef = DefDatabase<ThingDef>.GetNamedSilentFail("Plant_TreePolux");
+          _poluxLookedUp = true;
+        }
+        return _poluxTreeDef;
+      }
     }
   }
 }

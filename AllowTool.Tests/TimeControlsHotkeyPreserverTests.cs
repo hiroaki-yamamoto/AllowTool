@@ -1,4 +1,3 @@
-using System;
 using AllowTool.Logic;
 using Xunit;
 

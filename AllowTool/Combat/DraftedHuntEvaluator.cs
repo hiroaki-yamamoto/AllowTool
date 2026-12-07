@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using AllowTool.Core;
+using AllowTool.Logic;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -8,15 +8,24 @@ namespace AllowTool.Combat
 {
   /// <summary>
   /// Evaluates idle drafted hunters and assigns attacks on valid wild prey within
-  /// equipped weapon range and line of sight.
+  /// equipped weapon range and line of sight. Uses thread-local reusable buffers
+  /// to guarantee thread safety and minimize per-tick allocations.
   /// </summary>
   public static class DraftedHuntEvaluator
   {
-    private static readonly List<int> _pawnIdBuffer = new List<int>(16);
+    [ThreadStatic]
+    private static HashSet<int>? t_validDraftedIds;
+
+    [ThreadStatic]
+    private static List<Pawn>? t_readyHunters;
+
+    [ThreadStatic]
+    private static List<Pawn>? t_candidatePrey;
 
     /// <summary>
     /// Scans all Drafted Hunt enabled pawns on <paramref name="map"/> and assigns
-    /// targets to idle pawns. Performs zero allocations when no pawns are enabled.
+    /// targets to idle pawns. Collects candidate prey at most once per evaluation
+    /// tick and prunes stale tracker entries in $O(C + H)$ time.
     /// </summary>
     /// <param name="map">Active map.</param>
     /// <param name="tracker">Per-map tracker.</param>
@@ -27,45 +36,110 @@ namespace AllowTool.Combat
         return;
       }
 
-      tracker.CopyIdsTo(_pawnIdBuffer);
-      IReadOnlyList<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+      HashSet<int> validDraftedIds = t_validDraftedIds ??= new HashSet<int>();
+      List<Pawn> readyHunters = t_readyHunters ??= new List<Pawn>(16);
+      List<Pawn> candidatePrey = t_candidatePrey ??= new List<Pawn>(32);
 
-      for (int i = 0; i < _pawnIdBuffer.Count; i++)
+      validDraftedIds.Clear();
+      readyHunters.Clear();
+      candidatePrey.Clear();
+
+      try
       {
-        int pawnId = _pawnIdBuffer[i];
-        Pawn? hunter = FindSpawnedColonist(colonists, pawnId);
-        if (hunter == null || !hunter.Drafted || hunter.Dead || hunter.Downed)
+        IReadOnlyList<Pawn> colonists = map.mapPawns.FreeColonistsSpawned;
+        for (int i = 0; i < colonists.Count; i++)
         {
-          if (hunter == null || !hunter.Drafted || hunter.Dead)
+          Pawn colonist = colonists[i];
+          if (!colonist.Drafted || colonist.Dead)
           {
-            tracker.RemoveId(pawnId);
+            continue;
           }
-          continue;
+
+          int id = colonist.thingIDNumber;
+          if (!tracker.IsEnabled(colonist))
+          {
+            continue;
+          }
+
+          validDraftedIds.Add(id);
+          if (!colonist.Downed && IsHunterReady(colonist))
+          {
+            readyHunters.Add(colonist);
+          }
         }
 
-        TryAcquireAndAttackPrey(hunter, map);
-      }
-    }
-
-    private static Pawn? FindSpawnedColonist(IReadOnlyList<Pawn> colonists, int thingId)
-    {
-      for (int i = 0; i < colonists.Count; i++)
-      {
-        if (colonists[i].thingIDNumber == thingId)
+        if (validDraftedIds.Count != tracker.Count)
         {
-          return colonists[i];
+          tracker.RetainOnly(validDraftedIds);
+        }
+
+        if (readyHunters.Count == 0)
+        {
+          return;
+        }
+
+        CollectCandidatePrey(map, AllowToolMod.SettingsData, candidatePrey);
+        if (candidatePrey.Count == 0)
+        {
+          return;
+        }
+
+        for (int i = 0; i < readyHunters.Count; i++)
+        {
+          TryAcquireAndAttackPrey(readyHunters[i], map, candidatePrey);
         }
       }
-      return null;
+      finally
+      {
+        validDraftedIds.Clear();
+        readyHunters.Clear();
+        candidatePrey.Clear();
+      }
     }
 
-    private static void TryAcquireAndAttackPrey(Pawn hunter, Map map)
+    private static void CollectCandidatePrey(
+      Map map,
+      AllowToolSettingsData settings,
+      List<Pawn> destination)
     {
-      if (!IsHunterReady(hunter))
+      bool designatedOnly = settings.DraftedHuntDesignatedOnly;
+      bool finishDowned = settings.DraftedHuntFinishDowned;
+
+      if (designatedOnly)
       {
+        if (!map.designationManager.AnySpawnedDesignationOfDef(DesignationDefOf.Hunt))
+        {
+          return;
+        }
+
+        foreach (Designation des in map.designationManager.SpawnedDesignationsOfDef(
+          DesignationDefOf.Hunt))
+        {
+          if (des.target.Thing is Pawn candidate &&
+              IsValidWildPrey(candidate, map, finishDowned))
+          {
+            destination.Add(candidate);
+          }
+        }
         return;
       }
 
+      IReadOnlyList<Pawn> allPawns = map.mapPawns.AllPawnsSpawned;
+      for (int i = 0; i < allPawns.Count; i++)
+      {
+        Pawn candidate = allPawns[i];
+        if (IsValidWildPrey(candidate, map, finishDowned))
+        {
+          destination.Add(candidate);
+        }
+      }
+    }
+
+    private static void TryAcquireAndAttackPrey(
+      Pawn hunter,
+      Map map,
+      List<Pawn> candidatePrey)
+    {
       Verb? verb = hunter.CurrentEffectiveVerb;
       if (verb == null || !verb.Available())
       {
@@ -79,18 +153,13 @@ namespace AllowTool.Combat
       }
       float maxRangeSq = maxRange * maxRange;
 
-      var settings = AllowToolMod.SettingsData;
-      bool designatedOnly = settings.DraftedHuntDesignatedOnly;
-      bool finishDowned = settings.DraftedHuntFinishDowned;
-
-      IReadOnlyList<Pawn> allPawns = map.mapPawns.AllPawnsSpawned;
       Pawn? bestTarget = null;
       float bestDistSq = float.MaxValue;
 
-      for (int i = 0; i < allPawns.Count; i++)
+      for (int i = 0; i < candidatePrey.Count; i++)
       {
-        Pawn candidate = allPawns[i];
-        if (!IsValidWildPrey(candidate, map, designatedOnly, finishDowned))
+        Pawn candidate = candidatePrey[i];
+        if (candidate.Dead || !candidate.Spawned)
         {
           continue;
         }
@@ -152,7 +221,6 @@ namespace AllowTool.Combat
     private static bool IsValidWildPrey(
       Pawn candidate,
       Map map,
-      bool designatedOnly,
       bool finishDowned)
     {
       if (candidate == null || !candidate.Spawned || candidate.Dead)
@@ -176,16 +244,7 @@ namespace AllowTool.Combat
       {
         return false;
       }
-      if (candidate.Position.Fogged(map))
-      {
-        return false;
-      }
-      if (designatedOnly &&
-          map.designationManager.DesignationOn(candidate, DesignationDefOf.Hunt) == null)
-      {
-        return false;
-      }
-      return true;
+      return !candidate.Position.Fogged(map);
     }
   }
 }

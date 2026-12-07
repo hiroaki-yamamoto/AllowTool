@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using AllowTool.Logic;
 using Verse;
 
@@ -24,9 +23,9 @@ namespace AllowTool.Core
 
       if (Scribe.mode == LoadSaveMode.Saving)
       {
-        _disabledToolsBuffer = new List<string>(Data.DisabledTools);
-        _disabledProvidersBuffer = new List<string>(Data.DisabledContextProviders);
-        _disabledReverseBuffer = new List<string>(Data.DisabledReverseDesignators);
+        _disabledToolsBuffer = Data.GetDisabledToolsSnapshot();
+        _disabledProvidersBuffer = Data.GetDisabledContextProvidersSnapshot();
+        _disabledReverseBuffer = Data.GetDisabledReverseDesignatorsSnapshot();
       }
 
       bool useGlobalHotkeys = Data.UseGlobalHotkeys;
@@ -101,27 +100,10 @@ namespace AllowTool.Core
         Data.StripMineVariableOffset = stripMineVariableOffset;
         Data.MaxConnectedMineCellsLimit = maxConnectedMineCells;
 
-        CopySet(_disabledToolsBuffer, Data.DisabledTools);
-        CopySet(_disabledProvidersBuffer, Data.DisabledContextProviders);
-        CopySet(_disabledReverseBuffer, Data.DisabledReverseDesignators);
+        Data.ReplaceDisabledTools(_disabledToolsBuffer);
+        Data.ReplaceDisabledContextProviders(_disabledProvidersBuffer);
+        Data.ReplaceDisabledReverseDesignators(_disabledReverseBuffer);
         Data.ClampAll();
-      }
-    }
-
-    private static void CopySet(List<string>? source, HashSet<string> target)
-    {
-      target.Clear();
-      if (source == null)
-      {
-        return;
-      }
-      for (int i = 0; i < source.Count; i++)
-      {
-        string entry = source[i];
-        if (!string.IsNullOrEmpty(entry))
-        {
-          target.Add(entry);
-        }
       }
     }
   }

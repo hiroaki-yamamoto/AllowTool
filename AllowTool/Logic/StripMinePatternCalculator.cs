@@ -1,5 +1,3 @@
-using System;
-
 namespace AllowTool.Logic
 {
   /// <summary>

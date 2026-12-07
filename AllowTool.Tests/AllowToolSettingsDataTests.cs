@@ -59,5 +59,69 @@ namespace AllowTool.Tests
       Assert.True(s.IsToolEnabled("Allow"));
       Assert.Equal(80, s.SelectionLimit);
     }
+
+    [Fact]
+    public void ToggleSetsAndSnapshots_HandleProvidersReverseAndNullGuards()
+    {
+      var s = new AllowToolSettingsData();
+
+      Assert.False(s.IsToolEnabled(""));
+      Assert.False(s.IsContextProviderEnabled(""));
+      Assert.False(s.IsReverseDesignatorEnabled(""));
+
+      s.ReplaceDisabledTools(new[] { "Allow", "", "StripMine" });
+      s.ReplaceDisabledContextProviders(new[] { "Context_Mine" });
+      s.ReplaceDisabledReverseDesignators(new[] { "ReverseFinishOff" });
+
+      Assert.False(s.IsToolEnabled("Allow"));
+      Assert.False(s.IsToolEnabled("StripMine"));
+      Assert.True(s.IsToolEnabled("Forbid"));
+      Assert.False(s.IsContextProviderEnabled("Context_Mine"));
+      Assert.False(s.IsReverseDesignatorEnabled("ReverseFinishOff"));
+
+      Assert.Equal(2, s.GetDisabledToolsSnapshot().Count);
+      Assert.Single(s.GetDisabledContextProvidersSnapshot());
+      Assert.Single(s.GetDisabledReverseDesignatorsSnapshot());
+
+      s.ReplaceDisabledTools(null);
+      Assert.Empty(s.GetDisabledToolsSnapshot());
+      Assert.True(s.IsToolEnabled("Allow"));
+    }
+
+    [Fact]
+    public async Task ConcurrentReadWrite_MaintainsThreadSafetyAndBounds()
+    {
+      var s = new AllowToolSettingsData();
+      const int workers = 8;
+      const int iterations = 200;
+
+      var tasks = new List<Task>(workers);
+      for (int w = 0; w < workers; w++)
+      {
+        int workerId = w;
+        tasks.Add(Task.Run(() =>
+        {
+          for (int i = 0; i < iterations; i++)
+          {
+            string id = $"Tool_{workerId}_{i % 5}";
+            s.SetToolEnabled(id, (i & 1) == 0);
+            _ = s.IsToolEnabled(id);
+            _ = s.GetDisabledToolsSnapshot();
+            s.SelectionLimit = i * 10 - 50;
+            int limit = s.SelectionLimit;
+            Assert.InRange(
+              limit,
+              AllowToolSettingsData.MinSelectionLimit,
+              AllowToolSettingsData.MaxSelectionLimit);
+          }
+        }));
+      }
+
+      await Task.WhenAll(tasks);
+
+      s.ResetToDefaults();
+      Assert.Empty(s.GetDisabledToolsSnapshot());
+      Assert.Equal(80, s.SelectionLimit);
+    }
   }
 }
