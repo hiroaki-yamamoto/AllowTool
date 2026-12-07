@@ -99,33 +99,43 @@ namespace AllowTool.Context
   public static class GlobalHotkeyHandler
   {
     /// <summary>
+    /// Returns <c>true</c> when the current <c>KeyDown</c> event matches an
+    /// active AllowTool context or designator hotkey that is eligible to run.
+    /// </summary>
+    public static bool HasActiveHotkeyForCurrentKeyDown()
+    {
+      if (!CanInterceptKeyDown(out _))
+      {
+        return false;
+      }
+
+      if (IsContextHotkeyPressed())
+      {
+        return true;
+      }
+
+      if (!AllowToolMod.SettingsData.UseGlobalHotkeys && !IsOrdersPanelOpen())
+      {
+        return false;
+      }
+
+      return FindMatchingEnabledTool() != null;
+    }
+
+    /// <summary>
     /// Checks for active AllowTool key presses during OnGUI when safe to intercept.
     /// </summary>
     public static void HandleOnGUI()
     {
-      if (Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null)
-      {
-        return;
-      }
-      Event? ev = Event.current;
-      if (ev == null || ev.type != EventType.KeyDown)
-      {
-        return;
-      }
-      if (!string.IsNullOrEmpty(GUI.GetNameOfFocusedControl()) ||
-          Find.WindowStack.WindowsPreventCameraMotion)
+      if (!CanInterceptKeyDown(out Event? ev) || ev == null)
       {
         return;
       }
 
-      if (AllowToolDefOf.AllowTool_ToolContextMenuAction != null &&
-          AllowToolDefOf.AllowTool_ToolContextMenuAction.KeyDownEvent)
+      if (IsContextHotkeyPressed() && ContextActionExecutor.HandleContextHotkey())
       {
-        if (ContextActionExecutor.HandleContextHotkey())
-        {
-          ev.Use();
-          return;
-        }
+        ev.Use();
+        return;
       }
 
       if (!AllowToolMod.SettingsData.UseGlobalHotkeys)
@@ -133,6 +143,68 @@ namespace AllowTool.Context
         return;
       }
 
+      ToolDescriptor? tool = FindMatchingEnabledTool();
+      if (tool == null)
+      {
+        return;
+      }
+
+      Designator? ordersDesignator = FindToolInOrders(tool.DesignatorType) ?? tool.Factory();
+      if (ordersDesignator is Designators.Designator_AllowAll allowAll)
+      {
+        allowAll.ProcessInput(ev);
+      }
+      else
+      {
+        Find.DesignatorManager.Select(ordersDesignator);
+        ordersDesignator.Selected();
+      }
+      ev.Use();
+    }
+
+    private static bool CanInterceptKeyDown(out Event? ev)
+    {
+      ev = null;
+      if (Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null)
+      {
+        return false;
+      }
+
+      Event? current = Event.current;
+      if (current == null || current.type != EventType.KeyDown)
+      {
+        return false;
+      }
+
+      if (!string.IsNullOrEmpty(GUI.GetNameOfFocusedControl()) ||
+          Find.WindowStack.WindowsPreventCameraMotion)
+      {
+        return false;
+      }
+
+      ev = current;
+      return true;
+    }
+
+    private static bool IsContextHotkeyPressed()
+    {
+      return AllowToolDefOf.AllowTool_ToolContextMenuAction != null &&
+        AllowToolDefOf.AllowTool_ToolContextMenuAction.KeyDownEvent;
+    }
+
+    private static bool IsOrdersPanelOpen()
+    {
+      if (Find.MainTabsRoot?.OpenTab != MainButtonDefOf.Architect)
+      {
+        return false;
+      }
+
+      var arch = Find.MainTabsRoot.OpenTab.TabWindow as MainTabWindow_Architect;
+      return arch?.selectedDesPanel?.def == AllowToolDefOf.Orders;
+    }
+
+    private static ToolDescriptor? FindMatchingEnabledTool()
+    {
       IReadOnlyList<ToolDescriptor> tools = ToolRegistry.Tools;
       for (int i = 0; i < tools.Count; i++)
       {
@@ -142,24 +214,12 @@ namespace AllowTool.Context
           continue;
         }
         KeyBindingDef? binding = tool.HotkeyResolver();
-        if (binding == null || !binding.KeyDownEvent)
+        if (binding != null && binding.KeyDownEvent)
         {
-          continue;
+          return tool;
         }
-
-        Designator? ordersDesignator = FindToolInOrders(tool.DesignatorType) ?? tool.Factory();
-        if (ordersDesignator is Designators.Designator_AllowAll allowAll)
-        {
-          allowAll.ProcessInput(ev);
-        }
-        else
-        {
-          Find.DesignatorManager.Select(ordersDesignator);
-          ordersDesignator.Selected();
-        }
-        ev.Use();
-        return;
       }
+      return null;
     }
 
     private static Designator? FindToolInOrders(System.Type type)
